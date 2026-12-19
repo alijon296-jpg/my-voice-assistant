@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My AI Assistant</title>
+
+<style>
+body {
+  background:#101827;
+  color:white;
+  font-family:Arial,sans-serif;
+  text-align:center;
+  padding:30px 15px;
+}
+h1 { margin-top:50px; }
+#status { color:#8da9ff; margin:25px; }
+button {
+  background:#4263eb;
+  color:white;
+  border:0;
+  padding:18px 28px;
+  border-radius:40px;
+  font-size:18px;
+  margin:10px;
+}
+#answer {
+  background:#202d42;
+  padding:20px;
+  border-radius:15px;
+  min-height:50px;
+  margin-top:30px;
+  white-space:pre-wrap;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🤖 My AI Assistant</h1>
+<p>Ovozli yordamchingiz</p>
+
+<div id="status">Sizni tinglashga tayyor</div>
+
+<button onclick="listen()">🎤 Gapirish</button>
+
+<div id="answer">Salom! Menga gapiring.</div>
+
+<script>
+const statusText = document.getElementById("status");
+const answer = document.getElementById("answer");
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    answer.innerText += "\nOvoz chiqarish qo'llanmaydi.";
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const msg = new SpeechSynthesisUtterance(text);
+  msg.lang = "uz-UZ";
+  msg.rate = 1;
+  speechSynthesis.speak(msg);
+}
+
+function listen() {
+  const SR = window.SpeechRecognition ||
+             window.webkitSpeechRecognition;
+
+  if (!SR) {
+    statusText.innerText = "Ovoz tanish mavjud emas";
+    answer.innerText =
+      "Safari bu ovoz tanish funksiyasini qo'llamayapti. Boshqa brauzerda sinab ko'ring.";
+    return;
+  }
+
+  const recognition = new SR();
+
+  recognition.lang = "uz-UZ";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    statusText.innerText = "🎧 Sizni tinglayapman...";
+    answer.innerText = "Gapiring...";
+  };
+
+  recognition.onresult = (event) => {
+    const text = event.results[0][0].transcript;
+    let reply = "Kechirasiz, bu buyruqni hali tushunmadim.";
+
+    const command = text.toLowerCase();
+
+    if (command.includes("salom")) {
+      reply = "Assalomu alaykum! Sizga qanday yordam beray?";
+    } else if (command.includes("isming")) {
+      reply = "Mening ismim My AI Assistant.";
+    } else if (command.includes("yordam")) {
+      reply = "Men sizning ovozli yordamchingizman.";
+    } else if (command.includes("rahmat")) {
+      reply = "Arzimaydi!";
+    } else if (command.includes("qalaysan")) {
+      reply = "Rahmat, yaxshiman. Sizchi?";
+    }
+
+    answer.innerText =
+      "Siz: " + text + "\n\nYordamchi: " + reply;
+
+    speak(reply);
+  };
+
+  recognition.onerror = (event) => {
+    statusText.innerText = "Ovoz tanish xatosi";
+    answer.innerText =
+      "Xato kodi: " + event.error +
+      "\n\nIltimos, xato kodini menga yuboring.";
+  };
+
+  recognition.onend = () => {
+    if (statusText.innerText.includes("tinglayapman")) {
+      statusText.innerText = "Tinglash tugadi";
+    }
+  };
+
+  try {
+    recognition.start();
+  } catch (error) {
+    statusText.innerText = "Ishga tushmadi";
+    answer.innerText = "Xato: " + error.message;
+  }
+}
+</script>
+
+</body>
+</html>
